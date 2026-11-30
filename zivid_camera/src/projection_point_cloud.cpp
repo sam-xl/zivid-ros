@@ -279,6 +279,41 @@ Zivid::Image<Zivid::ColorBGRA> renderProjectionPoints(
     const auto y = static_cast<size_t>(pixel.y);
     image[y * resolution.width() + x] = colors[i];
   }
+  
+  std::vector<Zivid::ColorBGRA> image2(resolution.size(), Zivid::ColorBGRA{0, 0, 0, 255});
+  infillImage(image, resolution, image2);
+  infillImage(image2, resolution, image);
+  
   return Zivid::Image<Zivid::ColorBGRA>{resolution, image.begin(), image.end()};
 }
+
+uint8_t max4(uint8_t v1, uint8_t v2, uint8_t v3, uint8_t v4)
+{
+  return std::max(std::max(v1, v2), std::max(v3, v4));
+}
+
+void infillImage(const std::vector<Zivid::ColorBGRA> &image, const Zivid::Resolution &resolution, std::vector<Zivid::ColorBGRA> &result)
+{
+  Zivid::ColorBGRA black(0, 0, 0, 255);
+  
+  for (size_t yy=1; yy != resolution.height()-1; ++yy)
+  {
+    for (size_t xx=1; xx != resolution.width()-1; ++xx)
+    {
+      if (image[yy * resolution.width() + xx] == black)
+      {
+        Zivid::ColorBGRA left = image[yy * resolution.width() + xx-1];
+        Zivid::ColorBGRA right = image[yy * resolution.width() + xx+1];
+        Zivid::ColorBGRA top = image[yy * resolution.width()-1 + xx];
+        Zivid::ColorBGRA bottom = image[yy * resolution.width()+1 + xx];
+        
+        result[yy * resolution.width() + xx] = Zivid::ColorBGRA(max4(left.b, right.b, top.b, bottom.b),
+        max4(left.g, right.g, top.g, bottom.g), max4(left.r, right.r, top.r, bottom.r), 255);
+      }
+      else
+        result[yy * resolution.width() + xx] = image[yy * resolution.width() + xx];
+    }
+  }
+}
+
 }  // namespace zivid_camera

@@ -55,4 +55,6 @@ ProjectionPoints prepareProjectionPoints(
 Zivid::Image<Zivid::ColorBGRA> renderProjectionPoints(
   const Zivid::Resolution & resolution, const std::vector<Zivid::PointXY> & pixels,
   const std::vector<Zivid::ColorBGRA> & colors);
+uint8_t max4(uint8_t v1, uint8_t v2, uint8_t v3, uint8_t v4);
+void infillImage(const std::vector<Zivid::ColorBGRA> &image, const Zivid::Resolution &resolution, std::vector<Zivid::ColorBGRA> &result);
 }  // namespace zivid_camera
